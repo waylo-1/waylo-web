@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import UtmCapture from '@/components/UtmCapture';
 
 export const metadata: Metadata = {
   title: 'Waylo — Your parents deserve a guide, not a phone call',
@@ -19,7 +20,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <UtmCapture />
+        {children}
+      </body>
     </html>
   );
 }
