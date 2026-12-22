@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import Testimonials from '@/components/Testimonials';
+import { getStoredUtm } from '@/lib/utm';
 
 interface GuideRow {
   id: string;
@@ -231,7 +232,12 @@ export default function HomePage() {
       setPEmail(email);
       fetch('/api/auth', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name: String(payload.name || ''), googleId: String(payload.sub || '') }),
+        body: JSON.stringify({
+          email,
+          name: String(payload.name || ''),
+          googleId: String(payload.sub || ''),
+          ...getStoredUtm(), // { utmSource, campaignId } if this visit came from an ad
+        }),
       }).catch(() => {});
       setDlStep('plan');
     } catch {
