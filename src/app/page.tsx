@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import Testimonials from '@/components/Testimonials';
+import { GOOGLE_CLIENT_ID } from '@/lib/googleClientId';
 import { getStoredUtm } from '@/lib/utm';
 
 interface GuideRow {
@@ -156,7 +157,6 @@ export default function HomePage() {
   const [signedInEmail, setSignedInEmail] = useState('');
   const [gsiReady, setGsiReady] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement>(null);
-  const GOOGLE_CLIENT_ID = '506434766076-ck15hl1n5kvfmo2oktk9q7iuh5i9ggi3.apps.googleusercontent.com';
   const [dlPlan, setDlPlan] = useState<'free' | 'paid' | null>(null);
   const [pEmail, setPEmail] = useState('');
   const [pRef, setPRef] = useState('');
@@ -233,9 +233,7 @@ export default function HomePage() {
       fetch('/api/auth', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
-          name: String(payload.name || ''),
-          googleId: String(payload.sub || ''),
+          credential: jwt, // Google's signed token: the server verifies it and reads the email from it
           ...getStoredUtm(), // { utmSource, campaignId } if this visit came from an ad
         }),
       }).catch(() => {});
