@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { verifyGoogleToken } from '@/lib/googleToken';
 import { cleanCampaignId, cleanSource } from '@/lib/utm';
 
 // Saves a Google-signed-in user into the shared `users` table (same one the app
-// backend + Mac read by email). Called from the website after Google Identity
-// Services returns the signed-in email. Same-origin HTTPS route -> no mixed
-// content. Does NOT change plan — new users default to 'free'.
+// backend + Mac read by email). The website sends the signed token it got from
+// Google; the email comes from that token after we verify it, never from the
+// request itself. Same-origin HTTPS route -> no mixed content. Does NOT change plan — new users default to 'free'.
 
 export const runtime = 'nodejs';
 
@@ -46,10 +47,9 @@ async function saveAttribution(email: string, utmSource: unknown, campaignId: un
 export async function POST(req: Request) {
   try {
     const b = await req.json().catch(() => ({}));
-    const email = String(b?.email || '').trim().toLowerCase();
-    const name = String(b?.name || '').trim().slice(0, 120);
-    const googleId = String(b?.googleId || '').trim().slice(0, 64);
-    if (!email.includes('@')) return NextResponse.json({ ok: false, error: 'valid email required' }, { status: 400 });
+    const user = await verifyGoogleToken(b?.credential);
+    if (!user) return NextResponse.json({ ok: false, error: 'Please sign in with Google again.' }, { status: 401 });
+    const { email, name, googleId } = user;
     await ensure();
     // Is this a brand-new user? (Checked before the upsert below adds them.)
     const existing = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
